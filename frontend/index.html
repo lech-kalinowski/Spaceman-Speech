@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spaceman Speech - Prompt Optimizer</title>
+    <link rel="stylesheet" href="https://unpkg.com/98.css">
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+<body>
+    <div class="desktop">
+        <!-- Taskbar (shown when minimized) -->
+        <div id="taskbar" style="display:none;">
+            <button id="taskbarBtn">&#128640; Spaceman Speech</button>
+        </div>
+
+        <!-- Close confirmation dialog -->
+        <div class="window" id="closeDialog" style="display:none; position:absolute; z-index:300; width:360px;">
+            <div class="title-bar">
+                <div class="title-bar-text">Spaceman Speech</div>
+            </div>
+            <div class="window-body" style="padding:16px;">
+                <div style="display:flex; gap:12px; align-items:flex-start;">
+                    <span style="font-size:32px;">&#9888;</span>
+                    <p style="margin:0; font-size:14px;">Are you sure you want to close Spaceman Speech?<br><br>All unsaved prompt optimizations will be lost in space forever.</p>
+                </div>
+                <div style="text-align:right; margin-top:16px;">
+                    <button id="closeYesBtn" style="min-width:80px;">Yes</button>
+                    &nbsp;
+                    <button id="closeNoBtn" style="min-width:80px;">No</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BSOD (shown after closing - click to restore) -->
+        <div id="bsod">
+            <p>&nbsp;</p>
+            <p>A fatal exception 0E has occurred at 0028:C1A0D3EE in VXD SPACEMAN(01) +</p>
+            <p>00000FA2. The current application will be terminated.</p>
+            <p>&nbsp;</p>
+            <p>*  Press any key to return to Spaceman Speech.</p>
+            <p>*  Press CTRL+ALT+DEL to restart your spacecraft.</p>
+            <p>&nbsp;</p>
+            <p style="text-decoration:underline;">Press any key to continue _</p>
+        </div>
+
+        <!-- Easter egg: clickable galaxy hotspot (upper right corner) -->
+        <div id="galaxyHotspot" title=" "></div>
+
+        <!-- ===== MAIN WINDOW ===== -->
+        <div class="window main-window" id="mainWindow">
+            <div class="title-bar">
+                <div class="title-bar-text">&#128640; Spaceman Speech - Prompt Optimizer</div>
+                <div class="title-bar-controls">
+                    <button aria-label="Minimize" id="mainMinBtn"></button>
+                    <button aria-label="Maximize" id="mainMaxBtn"></button>
+                    <button aria-label="Close" id="mainCloseBtn"></button>
+                </div>
+            </div>
+
+            <!-- Menu bar -->
+            <div class="menu-bar">
+                <ul role="menubar">
+                    <li role="menuitem" tabindex="0" id="helpMenuBtn">Help</li>
+                </ul>
+            </div>
+
+            <div class="window-body">
+                <!-- LOGO BANNER -->
+                <div class="logo-banner">
+                    <img src="assets/logo.png" alt="Spaceman Speech" class="logo-img">
+                    <div class="logo-text">
+                        <h2>Spaceman Speech</h2>
+                        <p>Prompt Optimizer v1.0</p>
+                    </div>
+                </div>
+
+                <!-- INPUT SECTION -->
+                <fieldset>
+                    <legend>Original Prompt</legend>
+                    <textarea id="inputPrompt" rows="6" class="has-scrollbar"
+                        placeholder="Paste your verbose prompt here...">I would like you to act as a senior data analyst. Could you please take a look at our quarterly sales data and provide me with a comprehensive summary of the key trends? Specifically, I need you to identify which product categories are performing well and which ones are underperforming. Please present your findings in a clear bullet point format and include percentage changes compared to the previous quarter.</textarea>
+                </fieldset>
+
+                <!-- CONTROLS -->
+                <div class="controls-row">
+                    <div class="field-row-stacked" style="flex:1">
+                        <label for="strategySelect">Strategy:</label>
+                        <select id="strategySelect">
+                            <option value="auto">Auto (Space Hero)</option>
+                            <option value="mild">Space Cadet</option>
+                            <option value="spaceman">Spaceman</option>
+                            <option value="extreme">Space Marine</option>
+                            <option value="command">Space Commander</option>
+                        </select>
+                    </div>
+                    <div class="field-row-stacked" style="flex:1">
+                        <label for="thresholdRange">Similarity Threshold: <span id="thresholdValue">0.70</span></label>
+                        <input type="range" id="thresholdRange" min="0.3" max="0.95" step="0.05" value="0.7">
+                    </div>
+                    <div style="display:flex; align-items:flex-end; padding-bottom:2px;">
+                        <button id="optimizeBtn" class="default" style="min-width:140px; height:32px; font-weight:bold;">
+                            &#9654; Optimize
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RESULTS TABS -->
+                <fieldset id="resultsFieldset" style="display:none;">
+                    <legend>Results</legend>
+                    <menu role="tablist" id="tabList">
+                        <button role="tab" aria-selected="true" aria-controls="tab-best" data-tab="best">&#11088; Space Hero</button>
+                        <button role="tab" aria-controls="tab-mild" data-tab="mild">Space Cadet</button>
+                        <button role="tab" aria-controls="tab-spaceman" data-tab="spaceman">Spaceman</button>
+                        <button role="tab" aria-controls="tab-extreme" data-tab="extreme">Space Marine</button>
+                        <button role="tab" aria-controls="tab-command" data-tab="command">Space Commander</button>
+                    </menu>
+
+                    <article role="tabpanel" id="tab-best" class="tab-panel active">
+                        <textarea id="result-best" rows="5" readonly class="has-scrollbar result-textarea"></textarea>
+                        <div class="metrics-row">
+                            <span class="metric" id="metrics-best"></span>
+                        </div>
+                    </article>
+                    <article role="tabpanel" id="tab-mild" class="tab-panel" hidden>
+                        <textarea id="result-mild" rows="5" readonly class="has-scrollbar result-textarea"></textarea>
+                        <div class="metrics-row">
+                            <span class="metric" id="metrics-mild"></span>
+                        </div>
+                    </article>
+                    <article role="tabpanel" id="tab-spaceman" class="tab-panel" hidden>
+                        <textarea id="result-spaceman" rows="5" readonly class="has-scrollbar result-textarea"></textarea>
+                        <div class="metrics-row">
+                            <span class="metric" id="metrics-spaceman"></span>
+                        </div>
+                    </article>
+                    <article role="tabpanel" id="tab-extreme" class="tab-panel" hidden>
+                        <textarea id="result-extreme" rows="5" readonly class="has-scrollbar result-textarea"></textarea>
+                        <div class="metrics-row">
+                            <span class="metric" id="metrics-extreme"></span>
+                        </div>
+                    </article>
+                    <article role="tabpanel" id="tab-command" class="tab-panel" hidden>
+                        <textarea id="result-command" rows="5" readonly class="has-scrollbar result-textarea"></textarea>
+                        <div class="metrics-row">
+                            <span class="metric" id="metrics-command"></span>
+                        </div>
+                    </article>
+
+                    <div class="field-row" style="justify-content: flex-end; margin-top: 4px;">
+                        <button id="copyBtn">Copy to Clipboard</button>
+                    </div>
+                </fieldset>
+
+                <!-- HISTORY -->
+                <fieldset id="historyFieldset">
+                    <legend>History</legend>
+                    <select id="historyList" size="8" class="has-scrollbar" style="width:100%;">
+                    </select>
+                </fieldset>
+            </div>
+
+            <!-- STATUS BAR -->
+            <div class="status-bar">
+                <p class="status-bar-field" id="statusText">Ready.</p>
+                <p class="status-bar-field" id="statusTokens">Tokens: 0</p>
+            </div>
+        </div>
+        <!-- ===== HELP WINDOW (separate window on the desktop) ===== -->
+        <div class="window help-window" id="helpWindow" style="display:none;">
+            <div class="title-bar">
+                <div class="title-bar-text">Help - Spaceman Speech</div>
+                <div class="title-bar-controls">
+                    <button aria-label="Close" id="helpCloseBtn"></button>
+                </div>
+            </div>
+            <div class="window-body" style="padding:12px;">
+                <h4 style="margin:0 0 8px 0;">How to use Spaceman Speech</h4>
+                <p><b>1.</b> Paste your verbose prompt into the input box.</p>
+                <p><b>2.</b> Choose a strategy or leave on Auto.</p>
+                <p><b>3.</b> Click <b>Optimize</b> to compress.</p>
+                <p><b>4.</b> Compare results across tabs and copy the best one.</p>
+                <hr>
+                <h4 style="margin:8px 0;">Strategies</h4>
+                <p><b>Space Cadet</b> - Gentle cleanup. Removes filler and politeness words.</p>
+                <p><b>Spaceman</b> - Signature mode. Strips stopwords, lemmatizes, compresses phrases into structured sections.</p>
+                <p><b>Space Marine</b> - Aggressive. Extracts only keywords (nouns, verbs, adjectives) into structured template.</p>
+                <p><b>Space Commander</b> - Full rewrite into clean imperative ROLE/TASK/OUTPUT format. Usually best savings.</p>
+                <hr>
+                <p><b>Similarity Threshold</b> - Controls how much meaning must be preserved. Lower = more aggressive compression.</p>
+                <p><b>History</b> - Double-click an entry to reload it.</p>
+                <hr>
+                <p style="color:#808080; margin-top:8px;">Spaceman Speech v1.0 - Hackathon 2026</p>
+            </div>
+        </div>
+        <!-- ===== EASTER EGG: SPACE WINDOWS UPDATE ===== -->
+        <div class="window update-window" id="updateWindow" style="display:none;">
+            <div class="title-bar" style="background: linear-gradient(90deg, #000080, #1084d0);">
+                <div class="title-bar-text">Space Windows Update</div>
+                <div class="title-bar-controls">
+                    <button aria-label="Close" id="updateCloseBtn"></button>
+                </div>
+            </div>
+            <div class="window-body" style="padding:16px; text-align:center;">
+                <p style="font-size:22px; margin:0 0 8px 0;">&#127760; Space Windows Update</p>
+                <hr>
+                <p style="font-size:14px; margin:12px 0;"><b>Important updates are available for your spacecraft!</b></p>
+                <div style="border:2px inset; padding:10px; margin:10px 0; text-align:left; background:#fff; font-size:13px;">
+                    <p style="margin:4px 0;">&#9745; <b>Spaceman Speech Engine v2.0</b> - Critical</p>
+                    <p style="margin:0 0 0 20px; color:#444;">Upgrades caveman dialect to intergalactic pidgin. 99.7% token savings.</p>
+                    <hr>
+                    <p style="margin:4px 0;">&#9745; <b>Warp Drive Tokenizer</b> - Recommended</p>
+                    <p style="margin:0 0 0 20px; color:#444;">Compresses prompts faster than the speed of light.</p>
+                    <hr>
+                    <p style="margin:4px 0;">&#9745; <b>Alien Language Pack</b> - Optional</p>
+                    <p style="margin:0 0 0 20px; color:#444;">Adds Klingon, Wookiee, and Groot prompt optimization.</p>
+                    <hr>
+                    <p style="margin:4px 0;">&#9745; <b>Asteroid Firewall 98</b> - Critical</p>
+                    <p style="margin:0 0 0 20px; color:#444;">Protects against prompt injection from hostile galaxies.</p>
+                </div>
+                <div id="updateProgressArea" style="display:none; margin:12px 0;">
+                    <p id="updateStatusText" style="font-size:13px; margin:4px 0;">Installing updates... Do not turn off your spacecraft.</p>
+                    <div style="border:2px inset; height:20px; background:#fff; padding:1px;">
+                        <div id="updateProgressBar" style="background:#000080; height:100%; width:0%; transition: width 0.3s;"></div>
+                    </div>
+                    <p id="updatePercent" style="font-size:12px; margin:4px 0; color:#444;">0%</p>
+                </div>
+                <div id="updateButtons" style="margin-top:12px;">
+                    <button id="updateInstallBtn" style="min-width:120px;">Install Now</button>
+                    &nbsp;
+                    <button id="updateLaterBtn" style="min-width:120px;">Remind Me Later</button>
+                </div>
+                <p id="updateDoneMsg" style="display:none; font-size:14px; margin:12px 0; color:#008000;"><b>&#10004; All updates installed successfully! Your spacecraft is ready for launch.</b></p>
+                <p style="font-size:11px; color:#808080; margin-top:12px;">&#169; Space Microsoft Corporation 1995. All rights reserved across all galaxies.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

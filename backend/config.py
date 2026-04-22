@@ -1,0 +1,4 @@
+SIMILARITY_THRESHOLD = 0.7
+TIKTOKEN_ENCODING = "cl100k_base"
+SPACY_MODEL = "en_core_web_sm"
+SENTENCE_MODEL = "all-MiniLM-L6-v2"
