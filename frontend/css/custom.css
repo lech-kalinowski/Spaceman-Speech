@@ -150,7 +150,8 @@ html, body {
     font-size: 14px;
 }
 
-#optimizeBtn.loading {
+#optimizeBtn.loading,
+#testPromptBtn.loading {
     opacity: 0.6;
     cursor: wait;
 }

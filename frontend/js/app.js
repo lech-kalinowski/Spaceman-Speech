@@ -1,6 +1,7 @@
 // ===== Spaceman Speech - Frontend Logic =====
 
 const API_URL = '/api/optimize';
+const TEST_PROMPT_URL = '/api/test-prompt';
 
 // Strategy display names
 const STRATEGY_NAMES = {
@@ -22,6 +23,9 @@ const copyBtn = document.getElementById('copyBtn');
 const statusText = document.getElementById('statusText');
 const statusTokens = document.getElementById('statusTokens');
 const historyList = document.getElementById('historyList');
+const aigModelSelect = document.getElementById('aigModelSelect');
+const testPromptBtn = document.getElementById('testPromptBtn');
+const testPromptOutput = document.getElementById('testPromptOutput');
 
 // State
 let currentResult = null;
@@ -92,6 +96,46 @@ optimizeBtn.addEventListener('click', async () => {
     } finally {
         optimizeBtn.classList.remove('loading');
         optimizeBtn.disabled = false;
+    }
+});
+
+// ===== Cloudflare AI Gateway: test prompt =====
+testPromptBtn.addEventListener('click', async () => {
+    const text = inputPrompt.value.trim();
+    if (!text) {
+        statusText.textContent = 'Error: Enter a prompt in Original Prompt first.';
+        return;
+    }
+
+    const model = aigModelSelect.value;
+    testPromptBtn.classList.add('loading');
+    testPromptBtn.disabled = true;
+    testPromptOutput.value = '';
+    statusText.textContent = 'Contacting AI Gateway...';
+
+    try {
+        const resp = await fetch(TEST_PROMPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, model }),
+        });
+
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({ detail: resp.statusText }));
+            const d = err.detail;
+            const msg = Array.isArray(d) ? d.map((e) => e.msg || e).join(' ') : (d || resp.statusText);
+            throw new Error(msg);
+        }
+
+        const data = await resp.json();
+        testPromptOutput.value = data.content;
+        statusText.textContent = `AI Gateway: ${data.model} — done.`;
+    } catch (err) {
+        testPromptOutput.value = '';
+        statusText.textContent = `Error: ${err.message}`;
+    } finally {
+        testPromptBtn.classList.remove('loading');
+        testPromptBtn.disabled = false;
     }
 });
 

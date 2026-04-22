@@ -23,3 +23,13 @@ class OptimizeResponse(BaseModel):
     variants: List[VariantResult]
     best: VariantResult
     savings_percent: float
+
+
+class TestPromptRequest(BaseModel):
+    text: str
+    model: str
+
+
+class TestPromptResponse(BaseModel):
+    content: str
+    model: str

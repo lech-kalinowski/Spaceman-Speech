@@ -105,6 +105,33 @@
                     </div>
                 </div>
 
+                <!-- Cloudflare AI Gateway: test the current prompt with a hosted model -->
+                <fieldset>
+                    <legend>AI Gateway (Cloudflare)</legend>
+                    <div class="controls-row" style="align-items:flex-end;">
+                        <div class="field-row-stacked" style="flex:1">
+                            <label for="aigModelSelect">Model:</label>
+                            <select id="aigModelSelect" title="Workers AI via Cloudflare AI Gateway (no third-party API keys)">
+                                <option value="workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast">Llama 3.3 70B (fast, fp8)</option>
+                                <option value="workers-ai/@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B</option>
+                                <option value="workers-ai/@cf/deepseek-ai/deepseek-r1-distill-qwen-32b">DeepSeek R1 (Qwen 32B distill)</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; align-items:flex-end; padding-bottom:2px;">
+                            <button id="testPromptBtn" type="button" style="min-width:120px; height:32px;">
+                                Test prompt
+                            </button>
+                        </div>
+                    </div>
+                    <p style="margin:6px 0 4px 0; font-size:12px; color:#404040;">
+                        Runs your <b>Original Prompt</b> through <b>Cloudflare Workers AI</b> (AI Gateway). Server needs
+                        <code>CF_ACCOUNT_ID</code> and a Cloudflare API token with
+                        <b>Workers AI &rarr; Read</b> (and <b>AI Gateway</b> if you use gateway auth) &mdash; no OpenAI/Anthropic keys.
+                    </p>
+                    <textarea id="testPromptOutput" rows="5" readonly class="has-scrollbar"
+                        placeholder="Model reply will appear here&hellip;"></textarea>
+                </fieldset>
+
                 <!-- RESULTS TABS -->
                 <fieldset id="resultsFieldset" style="display:none;">
                     <legend>Results</legend>
